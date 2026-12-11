@@ -6,17 +6,9 @@ name: link check
 # A pull request's Markdown is checked, but never its code: the script that
 # does the checking comes from this repository's default branch, and the pull
 # request is checked out into a separate directory that is only read.
-#
-# Runs on pull_request_target, not pull_request. Under pull_request a first-time
-# contributor's run waits for a maintainer to approve it, and the entry guard's
-# auto-merge waits on that run, so a routine addition sat for a week (#53).
-# pull_request_target runs without that approval. That is safe here only
-# because the token is read-only (permissions below), credentials are not
-# persisted, and nothing from the pull request is executed: its files are read
-# as text by the default branch's script.
 
 on:
-  pull_request_target:
+  pull_request:
     paths:
       - "**/*.md"
       - ".github/scripts/check_links.py"
@@ -38,11 +30,9 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
 
-      - name: Check out the content under test (read only, never executed)
+      - name: Check out the content under test
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           path: subject
           persist-credentials: false
 
