@@ -11,6 +11,14 @@ name: entry guard
 on:
   pull_request_target:
     types: [opened, synchronize, reopened]
+  # A maintainer can re-judge one pull request by number, e.g. after a run
+  # that never started (#55 ended in startup_failure with no jobs and no log).
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Pull request number to judge"
+        required: true
+        type: number
 
 permissions:
   contents: write
@@ -33,7 +41,7 @@ jobs:
         id: judge
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR: ${{ github.event.pull_request.number }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
         run: |
           gh pr diff "$PR" --patch > /tmp/pr.patch
           if python .github/scripts/check_entry.py < /tmp/pr.patch > /tmp/verdict.txt; then
@@ -47,19 +55,35 @@ jobs:
         if: steps.judge.outputs.routine == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR: ${{ github.event.pull_request.number }}
-        run: gh pr merge "$PR" --auto --squash
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+        # Auto-merge can only be turned on while something is still pending. On
+        # a manual re-judge every check may already be green (CLEAN), and then
+        # the pull request is merged directly. UNSTABLE (a failed check) or
+        # BLOCKED falls through to auto-merge, which keeps waiting.
+        run: |
+          state=$(gh pr view "$PR" --json mergeStateStatus -q .mergeStateStatus)
+          echo "merge state: $state"
+          if [ "$state" = "CLEAN" ]; then
+            gh pr merge "$PR" --squash
+          else
+            gh pr merge "$PR" --auto --squash
+          fi
 
       - name: Explain why a human is needed
         if: steps.judge.outputs.routine == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR: ${{ github.event.pull_request.number }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
         run: |
           {
             echo "This pull request is not a routine list addition, so it will not"
             echo "be merged automatically. A maintainer will read it."
             echo
             sed 's/^BLOCK /- /' /tmp/verdict.txt
+            echo
+            echo "If this was meant as a routine addition, fix the line above and push"
+            echo "again: the check re-runs on every push. The expected row format is in"
+            echo "[CONTRIBUTING.md]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/CONTRIBUTING.md)."
+
           } > /tmp/comment.md
           gh pr comment "$PR" --body-file /tmp/comment.md
