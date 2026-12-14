@@ -1,16 +1,28 @@
 name: entry guard
 
 # Decides whether a pull request is a routine list addition and, if it is,
-# turns on GitHub's auto-merge so it lands once the required checks pass.
+# merges it once the link check has passed.
 #
-# Runs on pull_request_target, which means a write-capable token. It therefore
-# never checks out the pull request: it checks out this repository's default
-# branch and reads the pull request only as diff text through the API. Nothing
-# from a contributor's branch is executed here.
+# Runs on workflow_run after "link check", not on pull_request_target: since
+# 2026-12-02 GitHub blocks pull_request_target in public repositories by
+# default, and every run here ended in startup_failure (#55, #56, #57).
+# workflow_run still carries a write-capable token, so the same rule holds:
+# it never checks out the pull request. It checks out this repository's
+# default branch and reads the pull request only as diff text through the API.
+# Nothing from a contributor's branch is executed here, and nothing the link
+# check run produced is trusted; the verdict is computed again from the diff.
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
+  workflow_run:
+    workflows: ["link check"]
+    types: [completed]
+  # A maintainer can re-judge one pull request by number.
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Pull request number to judge"
+        required: true
+        type: number
 
 permissions:
   contents: write
@@ -18,6 +30,10 @@ permissions:
 
 jobs:
   triage:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -29,13 +45,35 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Judge the diff
-        id: judge
+      # workflow_run.pull_requests is empty for pull requests from forks, so
+      # look the pull request up by the commit the link check ran on. Only an
+      # open pull request whose head is still that commit is judged: a newer
+      # push gets its own link check and its own run.
+      - name: Find the pull request
+        id: pr
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          INPUT: ${{ inputs.pr }}
         run: |
-          gh pr diff "$PR" --patch > /tmp/pr.patch
+          if [ -n "$INPUT" ]; then
+            pr="$INPUT"
+          else
+            pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 200 \
+                   --json number,headRefOid \
+                   -q ".[] | select(.headRefOid == \"$SHA\") | .number" | head -1)
+          fi
+          echo "pull request: ${pr:-none for $SHA}"
+          echo "number=$pr" >> "$GITHUB_OUTPUT"
+
+      - name: Judge the diff
+        id: judge
+        if: steps.pr.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          gh pr diff "$PR" --repo "$GITHUB_REPOSITORY" --patch > /tmp/pr.patch
           if python .github/scripts/check_entry.py < /tmp/pr.patch > /tmp/verdict.txt; then
             echo "routine=true" >> "$GITHUB_OUTPUT"
           else
@@ -43,23 +81,37 @@ jobs:
           fi
           cat /tmp/verdict.txt
 
-      - name: Enable auto-merge
+      # The link check has already passed when this runs, so the pull request
+      # is usually CLEAN and is merged directly. Anything else (a check still
+      # pending or failed) falls through to auto-merge, which keeps waiting.
+      - name: Merge
         if: steps.judge.outputs.routine == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR: ${{ github.event.pull_request.number }}
-        run: gh pr merge "$PR" --auto --squash
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          state=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json mergeStateStatus -q .mergeStateStatus)
+          echo "merge state: $state"
+          if [ "$state" = "CLEAN" ]; then
+            gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash
+          else
+            gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --squash
+          fi
 
       - name: Explain why a human is needed
         if: steps.judge.outputs.routine == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR: ${{ github.event.pull_request.number }}
+          PR: ${{ steps.pr.outputs.number }}
         run: |
           {
             echo "This pull request is not a routine list addition, so it will not"
             echo "be merged automatically. A maintainer will read it."
             echo
             sed 's/^BLOCK /- /' /tmp/verdict.txt
+            echo
+            echo "If this was meant as a routine addition, fix the line above and push"
+            echo "again: the check re-runs on every push. The expected row format is in"
+            echo "[CONTRIBUTING.md]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/CONTRIBUTING.md)."
           } > /tmp/comment.md
-          gh pr comment "$PR" --body-file /tmp/comment.md
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file /tmp/comment.md
