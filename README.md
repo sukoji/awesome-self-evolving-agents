@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://awesome.re"><img src="https://img.shields.io/badge/awesome-list-fc60a8?style=for-the-badge&logo=awesomelists&logoColor=white&labelColor=1b1b1b" alt="Awesome"></a>
-  <a href="#contents"><img src="https://img.shields.io/badge/papers-395+-2a78d6?style=for-the-badge&labelColor=1b1b1b" alt="395+ papers"></a>
+  <a href="#contents"><img src="https://img.shields.io/badge/papers-400+-2a78d6?style=for-the-badge&labelColor=1b1b1b" alt="400+ papers"></a>
   <a href="#updates"><img src="https://img.shields.io/badge/last_pass-2026--12-1a7f64?style=for-the-badge&labelColor=1b1b1b" alt="Last pass 2026-12"></a>
   <a href="https://github.com/sukoji/awesome-self-evolving-agents/actions/workflows/link-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/sukoji/awesome-self-evolving-agents/link-check.yml?branch=main&label=links%20checked&style=for-the-badge&labelColor=1b1b1b" alt="Link check"></a>
 </p>
@@ -29,10 +29,11 @@
 </p>
 
 <p align="center">
-  <sub><b>395+ papers</b> across <b>18 topics</b> · <b>15+ community projects</b> · <b>2 runnable demos</b> · reviewed monthly · last pass <b>2026-12</b></sub>
+  <sub><b>400+ papers</b> across <b>18 topics</b> · <b>15+ community projects</b> · <b>2 runnable demos</b> · reviewed monthly · last pass <b>2026-12</b></sub>
 </p>
 
 <p align="center">
+  <a href="https://sukoji.github.io/awesome-self-evolving-agents/"><b>Search all papers</b></a> ·
   <a href="docs/primer.md">Primer</a> ·
   <a href="#the-four-evolution-pathways">Taxonomy</a> ·
   <a href="#recursive-self-improvement">RSI</a> ·
@@ -172,14 +173,14 @@ Six threads through the list, each with the question it asks. A thread that grew
 What the list is riding on: one curve measured inside it, and three signals from outside.
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/growth-dark.svg"><img src="assets/growth-light.svg" alt="Papers in this list by arXiv quarter: a handful per quarter through 2024, about 18 per quarter in the last three quarters of 2025, and 45, 45, 76, and 142 in the four quarters of 2026." width="100%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/growth-dark.svg"><img src="assets/growth-light.svg" alt="Papers in this list by arXiv quarter: a handful per quarter through 2024, about 18 per quarter in the last three quarters of 2025, and 45, 45, 77, and 143 in the four quarters of 2026." width="100%"></picture>
 </p>
 <p align="center"><sub><b>Figure 3.</b> Papers in this list by the quarter they appeared on arXiv. A curated list, not a census of the field.</sub></p>
 
 - **Measured.** The length of task, in human working time, that frontier agents finish half the time has doubled every 196 days over 2019-2025, every 131 days since 2023, and every 89 days since 2024; the longest horizon measured in January 2026 was about 5 hours (Claude Opus 4.5). — [METR, Time Horizon 1.1](https://metr.org/blog/2026-01-29-time-horizon-1-1/), 2026-01-29
 - **Forecast.** *AI 2027* (April 2025) is a scenario, not a measurement: it placed a superhuman coder at a frontier lab in March 2027. Its authors' later medians for an automated coder are mid-2028 (Kokotajlo) and mid-2030 (Lifland), with a time-horizon doubling of 4 to 4.5 months. — [AI 2027](https://ai-2027.com/); [Q1 2026 timelines update](https://blog.aifutures.org/p/q1-2026-timelines-update), 2026-04-02
 - **Industry.** Anthropic's amended S-1/A says it may soon meet its Responsible Scaling Policy definition of dramatically accelerated progress attributable to AI, that it has used AI to build models whose gains it did not recognise at the time, and that no current model has been designated past the threshold. — [TechCrunch](https://techcrunch.com/2026/11/02/anthropic-warns-that-its-very-close-to-rsi-capability-aka-self-building-ai/), 2026-11-02
-- **This list.** 308 of the 396 arXiv papers here are from 2026. The list is curated, so this measures what was selected, not the size of the field. — counted from this README by [`build_figures.py`](.github/scripts/build_figures.py)
+- **This list.** 310 of the 398 arXiv papers here are from 2026. The list is curated, so this measures what was selected, not the size of the field. — counted from this README by [`build_figures.py`](.github/scripts/build_figures.py)
 
 Forecasts and filings are context, not evidence for any entry below; papers are listed for what they show.
 
@@ -910,6 +911,7 @@ The figures above are drawn from the same code, over ten seeds, by [`.github/scr
 
 A running log so you can see what changed without diffing. Newest first.
 
+- **2026-12-28** — Contributor entries merged: *A Survey on AI for AI* (#54, @CjangCjengh), *SciΠvot* (#59, @WhymustIhaveaname), and *AutoRef* (#60, @shim0114), which bring the list past 400 papers. New [searchable page](https://sukoji.github.io/awesome-self-evolving-agents/): filter by topic, year, and code. It is built from this README on every merge, together with an [Atom feed](https://sukoji.github.io/awesome-self-evolving-agents/feed.xml) of this log, and each dated pass is now also a [release](https://github.com/sukoji/awesome-self-evolving-agents/releases).
 - **2026-12-24** — Added 35 papers from 2026-12-10 to 2026-12-24, a stretch in which much of the new work questions how a kept improvement is decided. Selection noise and gates: *The Winner's Curse in Recursive Self-Improvement*, *Onus*, *ASSAY*, *CLS-RSI*, evidence-gated memory, and *Skill Lock-In* for removal. What the loop is worth: *When Does the Harness Matter for LLM-Driven Discovery?*, a review of harness transferability across models, and a token-efficiency study in which three of 15 method-benchmark pairs saved tokens at equal or higher mean quality. Where experience should live: *Exclusive Channel Allocation*, *Latch*, *BubbleTune*, and policy-harness co-training (*DuetHarness*, *LEAH*). Safety: verifiers that select for specification violations (*Rewriting Their Own Rules*), risk-taking by AI systems in charge of AI development (*Reckless Self-Improvement*), and skill poisoning across federated clients. Benchmarks: *RSI-Drift*, *RSI-Compass*, *RSI-Index*, *Surge-RSI*, *FalseLead*, *RSI-Audit*. Removed one code link that now returns 404. Contributor entries merged since the last pass: *AutoSR* (#55) and *AgonAlpha* (#58), both by @WhymustIhaveaname. Robotics and single-domain variants were left out.
 - **2026-12-11** — Added 43 papers from 2026-11-05 to 2026-12-10, most of them asking whether self-improvement compounds. Mostly not yet: evolved editors do not make better edits than their initial versions (*Waiting for Gödel*), a meta-analysis of 55 studies finds no acceleration and prediction intervals that all include losses, and self-modification brings no net gain in *RSI4S-Bench* or in *Self-Modification Without Self-Improvement?*. Selection and cost: *The Resolution Hypothesis* (selection no better than random over 10M+ calls), *The RSI Tax*, *When Solver Progress Outruns Selection*, statistically gated harness updates. Self-editing weights (*Language Models Can Rewrite Their Own Weights*, *Self-WSP*). Safety: backdoors and poisoning through evolution tasks, memory, skills, and learned policies (*BadEvolve*, *Asynchronous Agentic Poisoning*, *BadCoEvo*), comparative verification of updates (*DoppelVet*), and learned behavior widening disclosure. New benchmarks for self-improvement itself (*Flex-RSI*, *CoEvoBench*, *HER-Bench*, *DejaVuBench*, *EvoLink-Bench*, *Mini-Frontier-Lab*). Corrected five older descriptions that their abstracts contradict (*EvoMAS*, *RRSI*, *What Does a Harness Buy?*, *anytime-valid certificates*, *TAME*). Contributor entry *Claw AI Lab* (#53, @CjangCjengh) merged on 2026-12-02.
 - **2026-11-10** — Presentation pass; no entry added, removed, or reworded. Paper lists render as tables with venue, arXiv, and code badges. The evolution map now shows six threads and where each branched, through November 2026, with the question each asks. New [Field trends](#field-trends) section: the list's growth by quarter, METR's time-horizon trend, the *AI 2027* forecasts, and Anthropic's S-1/A. The primer figure and the reference-code plots were redrawn from the simulation over ten seeds, for light and dark themes.
@@ -922,7 +924,7 @@ A running log so you can see what changed without diffing. Newest first.
 - **2026-07** — Community layer: [`COMMUNITY.md`](COMMUNITY.md) project board, [contributing guide](docs/contributing-guide.md), issue/PR templates, and spotlight strip above.
 - **2026-07** — Initial public release: 90+ papers across 13 topics, four-pathway taxonomy, misevolution safety section, primer, and two runnable reference implementations.
 
-> Watching the repo (top-right of the page) is the reliable way to get these — the `last-commit` badge above updates on every merge.
+> To get these as they land, watch the repo for releases or subscribe to the [Atom feed](https://sukoji.github.io/awesome-self-evolving-agents/feed.xml).
 
 ---
 
