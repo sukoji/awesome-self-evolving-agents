@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-Evolving Agents: {{N}} papers, searchable</title>
+<meta name="description" content="Search {{N}} papers on self-evolving and self-improving LLM agents: recursive self-improvement, harness evolution, agent memory, self-play, failure analysis, and safety.">
+<link rel="canonical" href="{{SITE}}">
+<link rel="alternate" type="application/atom+xml" title="List updates" href="feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Self-Evolving Agents: {{N}} papers, searchable">
+<meta property="og:description" content="Agents that rewrite their own prompts, memory, code, harness, and training, and the evidence on whether it holds up.">
+<meta property="og:url" content="{{SITE}}">
+<meta property="og:image" content="{{SITE}}social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{{LD}}</script>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#1b1f24;--sub:#59636e;--line:#d9dee4;--field:#f5f7f9;--link:#1f63b5;--new:#1a7f64}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6ebf1;--sub:#9aa5b1;--line:#2b323b;--field:#161b22;--link:#6cb0ff;--new:#3fc79a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:860px;margin:0 auto;padding:0 20px}
+header{padding-top:48px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px}
+.lead{font-size:18px;max-width:62ch;margin:0 0 16px}
+a{color:var(--link)}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-bottom:28px}
+form{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+input[type=search]{flex:1 1 100%}
+select{flex:0 1 auto;min-width:0;max-width:100%}
+input[type=search],select{font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:42px}
+label.box{display:inline-flex;align-items:center;gap:6px;min-height:42px}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+output{margin-left:auto;color:var(--sub);font-variant-numeric:tabular-nums}
+ol{list-style:none;margin:0;padding:0}
+li{padding:20px 0;border-bottom:1px solid var(--line)}
+li p{margin:0;max-width:75ch}
+h2{font-size:17px;line-height:1.35;margin:0 0 4px}
+h2 a{color:inherit;text-decoration:none}
+h2 a:hover{text-decoration:underline}
+li .meta{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--sub);margin-bottom:6px;max-width:none}
+.meta .topic{color:inherit}
+.new{color:var(--new);font-weight:600}
+#none{padding:32px 0}
+footer{padding-top:24px;padding-bottom:48px;color:var(--sub);font-size:14px}
+[hidden]{display:none!important}
+@media (max-width:560px){select{flex:1 1 40%}form{position:static}}
+</style>
+</head>
+<body>
+<header>
+<h1>Self-Evolving Agents</h1>
+<p class="lead">{{N}} papers on LLM agents that rewrite their own prompts, memory, code, harness, and training, and on whether the gains hold up.</p>
+<nav>
+<a href="{{REPO}}">GitHub repository</a>
+<a href="{{REPO}}/blob/main/docs/primer.md">Primer</a>
+<a href="#topic=why-they-fail-failure-analysis-and-attribution">Why they fail</a>
+<a href="feed.xml">Atom feed</a>
+<a href="papers.json">JSON</a>
+</nav>
+</header>
+<main>
+<form role="search" onsubmit="return false">
+<input type="search" id="q" placeholder="Search titles and descriptions" aria-label="Search titles and descriptions" autocomplete="off">
+<select id="topic" aria-label="Topic"><option value="">All topics</option>{{TOPICS}}</select>
+<select id="year" aria-label="Year"><option value="">All years</option>{{YEARS}}</select>
+<label class="box"><input type="checkbox" id="code"> Has code</label>
+<label class="box"><input type="checkbox" id="new"> New</label>
+<output id="count" aria-live="polite">{{N}} papers</output>
+</form>
+<ol id="list">
+{{ROWS}}
+</ol>
+<p id="none" hidden>No paper matches these filters. <a href="#">Clear them</a> or <a href="{{REPO}}/issues/new?template=suggest-paper.yml">suggest a paper</a>.</p>
+</main>
+<footer>Last update {{DATE}}. Built from the <a href="{{REPO}}#readme">README</a> on every merge. Descriptions are drafted with an LLM from each abstract. Text is CC0. <a href="{{REPO}}/blob/main/CONTRIBUTING.md">Add a paper</a>.</footer>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var fields = ["q", "topic", "year", "code", "new"];
+  var rows = [].map.call(document.querySelectorAll("#list > li"), function (el) {
+    return { el: el, text: el.textContent.toLowerCase(), t: el.dataset.t.split(" "), y: el.dataset.y, c: el.dataset.c === "1", n: el.dataset.n === "1" };
+  });
+  function apply() {
+    var words = $("q").value.toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+    rows.forEach(function (r) {
+      var ok = (!$("topic").value || r.t.indexOf($("topic").value) >= 0) &&
+        (!$("year").value || r.y === $("year").value) &&
+        (!$("code").checked || r.c) && (!$("new").checked || r.n) &&
+        words.every(function (w) { return r.text.indexOf(w) >= 0; });
+      r.el.hidden = !ok; shown += ok;
+    });
+    $("count").textContent = shown + (shown === 1 ? " paper" : " papers");
+    $("none").hidden = shown > 0;
+  }
+  function save() {
+    var p = new URLSearchParams();
+    fields.forEach(function (f) { var el = $(f), v = el.type === "checkbox" ? (el.checked ? "1" : "") : el.value.trim(); if (v) p.set(f, v); });
+    var s = p.toString();
+    history.replaceState(null, "", s ? "#" + s : location.pathname + location.search);
+  }
+  function load() {
+    var p = new URLSearchParams(location.hash.slice(1));
+    fields.forEach(function (f) { var el = $(f), v = p.get(f) || ""; if (el.type === "checkbox") el.checked = v === "1"; else el.value = v; });
+    apply();
+  }
+  fields.forEach(function (f) { $(f).addEventListener("input", function () { apply(); save(); }); });
+  addEventListener("hashchange", function () { load(); document.querySelector("main").scrollIntoView(); });
+  load();
+})();
+</script>
+</body>
+</html>

@@ -40,6 +40,10 @@ Anything else — a reworded description, a new section, a change under
 comments on the pull request saying which rule sent it there. That is not a
 rejection; most substantive contributions land this way.
 
+Once merged, a paper also appears on the searchable page, which
+`.github/workflows/publish.yml` rebuilds from `README.md`. There is nothing else
+to edit.
+
 ---
 
 ## Community projects
