@@ -44,6 +44,40 @@ ROW = re.compile(
 UA = {"User-Agent": "awesome-self-evolving-agents entry guard"}
 
 
+# Pieces of PAPER_ROW in order, so a rejected row can say which piece is off.
+ROW_PARTS = [
+    ("row start", r'<tr><td valign="top"><b>'),
+    ("title in <b>…</b>, 4-200 characters", r"[^<]{4,200}</b><br>"),
+    ("year or venue badge", SHIELD % r'[^"]{2,60}'),
+    ("paper link with the arXiv or paper badge",
+     r' <a href="https?://[^"]+">' + SHIELD % r"(?:arXiv|paper)" + r"</a>"),
+    ("optional GitHub link with the code badge "
+     '(<img src="https://img.shields.io/badge/code-1f2328?style=flat-square'
+     '&logo=github&logoColor=white" alt="code">)',
+     r'(?: <a href="https://github\.com/[^"]+">' + SHIELD % "code" + r"</a>)?"),
+    ("description cell: one sentence starting with a capital letter",
+     r'</td><td valign="top">[A-Z][^\n]{15,600}</td></tr>$'),
+]
+
+
+def explain(line):
+    """Name the first piece of a table row that does not match the format."""
+    if not line.startswith("<tr>"):
+        return "does not match the list-item or table-row entry format"
+    pattern, end = "", 0
+    for label, part in ROW_PARTS:
+        pattern += part
+        match = re.match(pattern, line)
+        if not match:
+            if line[end:].startswith(" <a "):
+                # The code link is optional, so an extra link that is not
+                # exactly the code badge surfaces at the next required piece.
+                label = ROW_PARTS[4][0]
+            return "table row breaks at: %s" % label
+        end = match.end()
+    return "does not match the entry format"
+
+
 def fail(message):
     print("BLOCK " + message)
 
@@ -118,7 +152,7 @@ def main():
         stripped = line.strip()
         match = ENTRY.match(stripped) or PAPER_ROW.match(stripped) or ROW.match(stripped)
         if not match:
-            problems.append("line does not match the entry format: %.90s" % stripped)
+            problems.append("%s — in: %.90s" % (explain(stripped), stripped))
             continue
         for url in filter(None, match.groups()):
             if not link_ok(url):
